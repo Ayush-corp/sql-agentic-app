@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import Engine
 
-from app.config import settings
+from app.agent.config import settings
 
 
 def _ensure_sqlite_parent(database_url: str) -> None:
@@ -25,16 +25,26 @@ def get_schema_snapshot() -> list[dict[str, Any]]:
     inspector = inspect(engine)
     tables: list[dict[str, Any]] = []
 
-    for table_name in inspector.get_table_names():
-        columns = [
-            {
-                "name": column["name"],
-                "type": str(column["type"]),
-                "nullable": column.get("nullable", True),
-            }
-            for column in inspector.get_columns(table_name)
-        ]
-        tables.append({"name": table_name, "columns": columns})
+    with engine.connect() as connection:
+        for table_name in inspector.get_table_names():
+            columns = [
+                {
+                    "name": column["name"],
+                    "type": str(column["type"]),
+                    "nullable": column.get("nullable", True),
+                }
+                for column in inspector.get_columns(table_name)
+            ]
+            row_count = connection.execute(
+                text(f'SELECT COUNT(*) FROM "{table_name}"')
+            ).scalar_one()
+            tables.append(
+                {
+                    "name": table_name,
+                    "columns": columns,
+                    "row_count": row_count,
+                }
+            )
 
     return tables
 

@@ -1,0 +1,16 @@
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "text": "Return JSON with sql SELECT 1, reasoning test, confidence high."
+        }
+      ]
+    }
+  ],
+  "inferenceConfig": {
+    "maxTokens": 80,
+    "temperature": 0
+  }
+}

@@ -6,4 +6,6 @@ __pycache__/
 *.log
 uvicorn-8000.pid
 data/*.db
+*.db
 .env
+.agentcore_project/
